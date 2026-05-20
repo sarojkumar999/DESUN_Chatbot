@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Report Analyzer</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      position: relative;
+      background: linear-gradient(120deg, #ccef55 0%, #ffffff 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .input-error {
+      border: 2px solid red !important;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 174, 239, 0.1);
+      z-index: -1;
+    }
+
+    .chat-container {
+      width: 400px;
+      height: 600px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .chat-header {
+      background: #2E2E2E;
+      color: white;
+      padding: 0 20px;
+      height: 60px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      border-top-left-radius: 15px;
+      border-top-right-radius: 15px;
+      box-sizing: border-box;
+    }
+
+    .chat-header img {
+      height: 40px;
+      object-fit: contain;
+      margin-right: 15px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      background: #f7f7f7;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-input-area {
+      display: flex;
+      border-top: 1px solid #ddd;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 15px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+    }
+
+    .chat-send {
+      background: #ED1C24;
+      color: white;
+      border: none;
+      padding: 0 20px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .message {
+      display: flex;
+      align-items: flex-end;
+      margin: 10px 0;
+      animation: fadeIn 0.3s ease-in-out;
+      max-width: 90%;
+    }
+
+    .bot {
+      justify-content: flex-start;
+    }
+
+    .user {
+      justify-content: flex-end;
+      align-self: flex-end;
+    }
+
+    .bubble {
+      padding: 10px 15px;
+      border-radius: 20px;
+      max-width: 70%;
+      position: relative;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    .bot .bubble {
+      background: #ccef55;
+      margin-left: 5px;
+      border-bottom-left-radius: 0;
+    }
+
+    .user .bubble {
+      background: #ffeaea;
+      margin-right: 5px;
+      border-bottom-right-radius: 0;
+    }
+
+    .avatar {
+      width: 35px;
+      height: 35px;
+      border-radius: 5%;
+      background-size: cover;
+      background-position: center;
+      flex-shrink: 0;
+    }
+
+    .bot .avatar {
+      margin-right: 8px;
+    }
+
+    .user .avatar {
+      margin-left: 8px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bottom-center-branding {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #333;
+      z-index: 1000;
+      opacity: 0.9;
+    }
+
+    .bottom-center-branding img {
+      height: 30px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="overlay"></div>
+
+<div class="chat-container">
+  <div class="chat-header">
+    <img src="{{ url_for('static', filename='images/header_logo.png') }}" alt="Chat Header Logo">
+    Report Analyzer
+  </div>
+
+  <div class="chat-messages" id="chatbox"></div>
+
+  <div class="chat-input-area">
+    <input type="text" id="input" class="chat-input" placeholder="Type your message...">
+
+    <!-- File upload with icon and name display -->
+    <div style="display: flex; align-items: center;">
+      <label for="pdfUpload" title="Upload PDF"
+             style="background: #ddd; padding: 0 10px; cursor: pointer; font-size: 18px; border-radius: 4px; display: flex; align-items: center; margin-right: 5px;">
+        📎
+      </label>
+      <input type="file" id="pdfUpload" accept="application/pdf" style="display: none;" />
+      <span id="fileName" style="font-size: 12px; max-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
+    </div>
+
+    <button id="send" class="chat-send" style="font-size: 14px; padding: 0 12px;">Send</button>
+  </div>
+</div>
+
+<!-- Branding Section -->
+<div class="bottom-center-branding">
+  <span>Powered by:</span>
+  <img src="{{ url_for('static', filename='images/right-logo.png') }}" alt="Right Logo">
+</div>
+
+<script>
+  const pdfUpload = document.getElementById('pdfUpload');
+  let pdfBase64 = null;
+
+  pdfUpload.addEventListener('change', function () {
+    const file = this.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        pdfBase64 = e.target.result.split(',')[1];
+        console.log('PDF loaded and converted to base64.');
+        document.getElementById('fileName').textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    } else {
+      pdfBase64 = null;
+    }
+  });
+
+  const chatbox = document.getElementById('chatbox');
+  const input = document.getElementById('input');
+  const sendButton = document.getElementById('send');
+  const randomNum = Math.random();
+
+  function appendMessage(sender, text, tempId = null) {
+    const msgWrapper = document.createElement('div');
+    msgWrapper.className = 'message ' + sender;
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+
+    if (sender === 'bot') {
+      avatar.style.backgroundImage = "{{ url_for('static', filename='images/bot_logo.png') }}";
+    } else {
+      avatar.style.backgroundImage = "{{ url_for('static', filename='images/user_logo.png') }}";
+    }
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+
+    if (sender === 'bot') {
+      msgWrapper.appendChild(avatar);
+      msgWrapper.appendChild(bubble);
+    } else {
+      msgWrapper.appendChild(bubble);
+      msgWrapper.appendChild(avatar);
+    }
+
+    if (tempId) {
+      msgWrapper.id = tempId;
+    }
+
+    chatbox.appendChild(msgWrapper);
+    chatbox.scrollTop = chatbox.scrollHeight;
+  }
+
+  function removeMessageById(msgId) {
+    const msg = document.getElementById(msgId);
+    if (msg) {
+      msg.remove();
+    }
+  }
+
+  async function sendMessage() {
+    const userText = input.value.trim();
+    const hasPdf = pdfBase64 ? true : false;
+    if (!userText && !hasPdf) return;
+
+    if (userText) {
+      appendMessage('user', userText);
+    }
+    if (!userText && hasPdf) {
+      appendMessage('user', 'Analysing medical report');
+    }
+
+    input.value = '';
+
+    const typingId = 'typing-indicator';
+    appendMessage('bot', 'Bot is typing...', typingId);
+
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    removeMessageById(typingId);
+
+    const payload = {
+      message: userText,
+      id: randomNum,
+      pdf_data: pdfBase64 ? pdfBase64 : null
+    };
+
+    console.log('Sending:', payload);
+
+    const response = await fetch('/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await response.json();
+    appendMessage('bot', data.result);
+  }
+
+  sendButton.onclick = () => {
+    const userText = input.value.trim();
+    if (!userText) {
+      input.classList.add("input-error");
+      input.placeholder = "*Required";
+      input.focus();
+      return;
+    } else {
+      input.classList.remove("input-error");
+      input.placeholder = "Type your message...";
+    }
+    input.value = '';
+    sendMessage();
+  };
+
+  input.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      sendButton.click();
+    }
+  });
+</script>
+
+</body>
+</html>

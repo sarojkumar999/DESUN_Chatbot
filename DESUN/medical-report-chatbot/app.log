@@ -1,0 +1,297 @@
+2026-05-18 14:35:32 INFO: api | Session cleanup thread started with TTL set to 900s
+2026-05-18 14:36:25 INFO: core_ai | PDF of 6 pages split into 6 chunks
+2026-05-18 14:36:37 ERROR: core_ai | Failed to generate document summary
+Traceback (most recent call last):
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connection.py", line 204, in _new_conn
+    sock = connection.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\util\connection.py", line 60, in create_connection
+    for res in socket.getaddrinfo(host, port, family, socket.SOCK_STREAM):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\AppData\Local\Programs\Python\Python311\Lib\socket.py", line 962, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno 11001] getaddrinfo failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 788, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 488, in _make_request
+    raise new_e
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 464, in _make_request
+    self._validate_conn(conn)
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 1106, in _validate_conn
+    conn.connect()
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connection.py", line 759, in connect
+    self.sock = sock = self._new_conn()
+                       ^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connection.py", line 211, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: HTTPSConnection(host='openaipublic.blob.core.windows.net', port=443): Failed to resolve 'openaipublic.blob.core.windows.net' ([Errno 11001] getaddrinfo failed)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\adapters.py", line 696, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 842, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\util\retry.py", line 543, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='openaipublic.blob.core.windows.net', port=443): Max retries exceeded with url: /encodings/o200k_base.tiktoken (Caused by NameResolutionError("HTTPSConnection(host='openaipublic.blob.core.windows.net', port=443): Failed to resolve 'openaipublic.blob.core.windows.net' ([Errno 11001] getaddrinfo failed)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\src\core_ai.py", line 133, in generate_summary
+    encoding = tiktoken.encoding_for_model("gpt-4o-mini")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\model.py", line 118, in encoding_for_model
+    return get_encoding(encoding_name_for_model(model_name))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\registry.py", line 86, in get_encoding
+    enc = Encoding(**constructor())
+                     ^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken_ext\openai_public.py", line 96, in o200k_base
+    mergeable_ranks = load_tiktoken_bpe(
+                      ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\load.py", line 162, in load_tiktoken_bpe
+    contents = read_file_cached(tiktoken_bpe_file, expected_hash)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\load.py", line 67, in read_file_cached
+    contents = read_file(blobpath)
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\load.py", line 17, in read_file
+    resp = requests.get(blobpath)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\api.py", line 87, in get
+    return request("get", url, params=params, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\api.py", line 71, in request
+    return session.request(method=method, url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\adapters.py", line 729, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='openaipublic.blob.core.windows.net', port=443): Max retries exceeded with url: /encodings/o200k_base.tiktoken (Caused by NameResolutionError("HTTPSConnection(host='openaipublic.blob.core.windows.net', port=443): Failed to resolve 'openaipublic.blob.core.windows.net' ([Errno 11001] getaddrinfo failed)"))
+2026-05-18 14:36:37 ERROR: core_ai | Session initialisation failed for pdf_path=C:\Users\Datacore\AppData\Local\Temp\tmp7rp1ipwx.pdf
+Traceback (most recent call last):
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connection.py", line 204, in _new_conn
+    sock = connection.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\util\connection.py", line 60, in create_connection
+    for res in socket.getaddrinfo(host, port, family, socket.SOCK_STREAM):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\AppData\Local\Programs\Python\Python311\Lib\socket.py", line 962, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno 11001] getaddrinfo failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 788, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 488, in _make_request
+    raise new_e
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 464, in _make_request
+    self._validate_conn(conn)
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 1106, in _validate_conn
+    conn.connect()
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connection.py", line 759, in connect
+    self.sock = sock = self._new_conn()
+                       ^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connection.py", line 211, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: HTTPSConnection(host='openaipublic.blob.core.windows.net', port=443): Failed to resolve 'openaipublic.blob.core.windows.net' ([Errno 11001] getaddrinfo failed)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\adapters.py", line 696, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 842, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\util\retry.py", line 543, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='openaipublic.blob.core.windows.net', port=443): Max retries exceeded with url: /encodings/o200k_base.tiktoken (Caused by NameResolutionError("HTTPSConnection(host='openaipublic.blob.core.windows.net', port=443): Failed to resolve 'openaipublic.blob.core.windows.net' ([Errno 11001] getaddrinfo failed)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\src\core_ai.py", line 317, in initialize_session
+    session.summary = generate_summary(session._llm, session.pages)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\src\core_ai.py", line 133, in generate_summary
+    encoding = tiktoken.encoding_for_model("gpt-4o-mini")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\model.py", line 118, in encoding_for_model
+    return get_encoding(encoding_name_for_model(model_name))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\registry.py", line 86, in get_encoding
+    enc = Encoding(**constructor())
+                     ^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken_ext\openai_public.py", line 96, in o200k_base
+    mergeable_ranks = load_tiktoken_bpe(
+                      ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\load.py", line 162, in load_tiktoken_bpe
+    contents = read_file_cached(tiktoken_bpe_file, expected_hash)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\load.py", line 67, in read_file_cached
+    contents = read_file(blobpath)
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\load.py", line 17, in read_file
+    resp = requests.get(blobpath)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\api.py", line 87, in get
+    return request("get", url, params=params, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\api.py", line 71, in request
+    return session.request(method=method, url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\adapters.py", line 729, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='openaipublic.blob.core.windows.net', port=443): Max retries exceeded with url: /encodings/o200k_base.tiktoken (Caused by NameResolutionError("HTTPSConnection(host='openaipublic.blob.core.windows.net', port=443): Failed to resolve 'openaipublic.blob.core.windows.net' ([Errno 11001] getaddrinfo failed)"))
+2026-05-18 14:36:37 ERROR: api | Failed to process uploaded PDF (filename=Data-Core - ChatBot Application - SKV.pdf)
+Traceback (most recent call last):
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connection.py", line 204, in _new_conn
+    sock = connection.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\util\connection.py", line 60, in create_connection
+    for res in socket.getaddrinfo(host, port, family, socket.SOCK_STREAM):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\AppData\Local\Programs\Python\Python311\Lib\socket.py", line 962, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno 11001] getaddrinfo failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 788, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 488, in _make_request
+    raise new_e
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 464, in _make_request
+    self._validate_conn(conn)
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 1106, in _validate_conn
+    conn.connect()
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connection.py", line 759, in connect
+    self.sock = sock = self._new_conn()
+                       ^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connection.py", line 211, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: HTTPSConnection(host='openaipublic.blob.core.windows.net', port=443): Failed to resolve 'openaipublic.blob.core.windows.net' ([Errno 11001] getaddrinfo failed)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\adapters.py", line 696, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\connectionpool.py", line 842, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\urllib3\util\retry.py", line 543, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='openaipublic.blob.core.windows.net', port=443): Max retries exceeded with url: /encodings/o200k_base.tiktoken (Caused by NameResolutionError("HTTPSConnection(host='openaipublic.blob.core.windows.net', port=443): Failed to resolve 'openaipublic.blob.core.windows.net' ([Errno 11001] getaddrinfo failed)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\src\api.py", line 157, in upload_pdf
+    session = initialize_session(pdf_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\src\core_ai.py", line 317, in initialize_session
+    session.summary = generate_summary(session._llm, session.pages)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\src\core_ai.py", line 133, in generate_summary
+    encoding = tiktoken.encoding_for_model("gpt-4o-mini")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\model.py", line 118, in encoding_for_model
+    return get_encoding(encoding_name_for_model(model_name))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\registry.py", line 86, in get_encoding
+    enc = Encoding(**constructor())
+                     ^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken_ext\openai_public.py", line 96, in o200k_base
+    mergeable_ranks = load_tiktoken_bpe(
+                      ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\load.py", line 162, in load_tiktoken_bpe
+    contents = read_file_cached(tiktoken_bpe_file, expected_hash)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\load.py", line 67, in read_file_cached
+    contents = read_file(blobpath)
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\tiktoken\load.py", line 17, in read_file
+    resp = requests.get(blobpath)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\api.py", line 87, in get
+    return request("get", url, params=params, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\api.py", line 71, in request
+    return session.request(method=method, url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Datacore\Downloads\DESUN\DESUN\medical-report-chatbot\venv\Lib\site-packages\requests\adapters.py", line 729, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='openaipublic.blob.core.windows.net', port=443): Max retries exceeded with url: /encodings/o200k_base.tiktoken (Caused by NameResolutionError("HTTPSConnection(host='openaipublic.blob.core.windows.net', port=443): Failed to resolve 'openaipublic.blob.core.windows.net' ([Errno 11001] getaddrinfo failed)"))
+2026-05-18 14:47:00 INFO: api | Session cleanup thread started with TTL set to 900s
+2026-05-18 14:50:04 INFO: core_ai | PDF of 19 pages split into 48 chunks
+2026-05-18 14:50:09 INFO: core_ai | Document token count is 10292
+2026-05-18 14:50:09 DEBUG: core_ai | Using single-pass summarisation (10292 token)
+2026-05-18 14:50:25 INFO: core_ai | Successfully created vectorstore rag_collection_cef544c6
+2026-05-18 14:50:25 INFO: api | Session 75860a91-b0f9-400d-a9bb-4285d239da19 registered
+2026-05-18 14:50:25 INFO: api | Current active sessions=1
+2026-05-18 14:50:25 INFO: api | Translating summary to Hindi during upload (session_id=75860a91-b0f9-400d-a9bb-4285d239da19)
+2026-05-18 14:50:55 INFO: core_ai | Text translated to Hindi
+2026-05-18 14:51:32 INFO: core_ai | Text translated to Hindi
+2026-05-18 14:53:16 INFO: core_ai | Text translated to Hindi
+2026-05-18 15:09:00 WARNING: api | Expiring session (TTL exceeded) (session_id=75860a91-b0f9-400d-a9bb-4285d239da19)
+2026-05-18 15:09:00 DEBUG: api | Chroma collection deleted for session_id=75860a91-b0f9-400d-a9bb-4285d239da19
+2026-05-20 12:16:36 INFO: api | Session cleanup thread started with TTL set to 900s
+2026-05-20 13:09:29 INFO: core_ai | PDF of 19 pages split into 48 chunks
+2026-05-20 13:09:29 INFO: core_ai | Document token count is 10292
+2026-05-20 13:09:29 DEBUG: core_ai | Using single-pass summarisation (10292 token)
+2026-05-20 13:09:39 INFO: core_ai | Successfully created vectorstore rag_collection_dffa0426
+2026-05-20 13:09:40 INFO: api | Session e63e2a14-d5ab-43b5-a185-61d81b8639de registered
+2026-05-20 13:09:40 INFO: api | Current active sessions=1
+2026-05-20 13:10:55 INFO: core_ai | PDF of 19 pages split into 48 chunks
+2026-05-20 13:10:55 INFO: core_ai | Document token count is 10292
+2026-05-20 13:10:55 DEBUG: core_ai | Using single-pass summarisation (10292 token)
+2026-05-20 13:11:02 INFO: core_ai | Successfully created vectorstore rag_collection_05f6ac5d
+2026-05-20 13:11:02 INFO: api | Session f726f7c8-8f30-4224-bffb-c5900f7c1fe6 registered
+2026-05-20 13:11:02 INFO: api | Current active sessions=2
+2026-05-20 13:11:02 INFO: api | Translating summary to Hindi during upload (session_id=f726f7c8-8f30-4224-bffb-c5900f7c1fe6)
+2026-05-20 13:11:08 INFO: core_ai | Text translated to Hindi
+2026-05-20 13:12:02 INFO: core_ai | Text translated to Hindi
+2026-05-20 13:13:57 INFO: core_ai | Text translated to Hindi
+2026-05-20 13:19:43 INFO: api | Session cleanup thread started with TTL set to 900s

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>AI-ChatBot</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      position: relative;
+      background: linear-gradient(120deg, #ccef55 0%, #ffffff 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .input-error {
+      border: 2px solid red !important;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 174, 239, 0.1);
+      z-index: -1;
+    }
+
+    .chat-container {
+      width: 400px;
+      height: 600px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .chat-header {
+      background: #2E2E2E;
+      color: white;
+      padding: 0 20px;
+      height: 60px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      border-top-left-radius: 15px;
+      border-top-right-radius: 15px;
+      box-sizing: border-box;
+    }
+
+    .chat-header img {
+      height: 40px;
+      object-fit: contain;
+      margin-right: 15px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      background: #f7f7f7;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-input-area {
+      display: flex;
+      border-top: 1px solid #ddd;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 15px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+    }
+
+    .chat-send {
+      background: #ED1C24;
+      color: white;
+      border: none;
+      padding: 0 20px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .message {
+      display: flex;
+      align-items: flex-end;
+      margin: 10px 0;
+      animation: fadeIn 0.3s ease-in-out;
+      max-width: 90%;
+    }
+
+    .bot {
+      justify-content: flex-start;
+    }
+
+    .user {
+      justify-content: flex-end;
+      align-self: flex-end;
+    }
+
+    .bubble {
+      padding: 10px 15px;
+      border-radius: 20px;
+      max-width: 70%;
+      position: relative;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    .bot .bubble {
+      background: #ccef55;
+      margin-left: 5px;
+      border-bottom-left-radius: 0;
+    }
+
+    .user .bubble {
+      background: #ffeaea;
+      margin-right: 5px;
+      border-bottom-right-radius: 0;
+    }
+
+    .avatar {
+      width: 35px;
+      height: 35px;
+      border-radius: 5%;
+      background-size: cover;
+      background-position: center;
+      flex-shrink: 0;
+    }
+
+    .bot .avatar {
+      margin-right: 8px;
+    }
+
+    .user .avatar {
+      margin-left: 8px;
+    }
+
+    #paymentOverlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.8);
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 9999;
+    }
+
+    #paymentOverlayContent {
+      background: white;
+      color: black;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .loader {
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid #ED1C24;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: auto;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .bottom-center-branding {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #333;
+      z-index: 1000;
+      opacity: 0.9;
+    }
+
+    .bottom-center-branding img {
+      height: 30px;
+    }
+
+    .pay-btn-section {
+      display: flex;
+      gap: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="chat-container">
+    <div class="chat-header">
+      <img src="{{ url_for('static', filename='images/header_logo.png') }}" alt="Chat Header Logo">
+      AI-ChatBot
+    </div>
+    <div class="chat-messages" id="chatbox"></div>
+    <div class="chat-input-area">
+      <input type="text" id="input" class="chat-input" placeholder="Type your message...">
+      <button id="send" class="chat-send">Send</button>
+    </div>
+  </div>
+
+  <div id="paymentOverlay">
+    <div id="paymentOverlayContent">
+      <h2>Payment Screen</h2>
+      <p>Amount: ₹1200</p>
+      <div class="pay-btn-section">
+        <button id="payNowBtn" onclick="startPayment()" style="padding: 10px 20px; cursor: pointer;">Pay
+          Now</button>
+        <button onclick="hidePaymentOverlay()" style="padding: 10px 20px; cursor: pointer;">Cancel</button>
+      </div>
+      <div id="paymentLoader" style="display:none; margin-top: 20px;">
+        <div class="loader"></div>
+        <p>Processing Payment...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Branding Section -->
+  <div class="bottom-center-branding">
+    <span>Powered by:</span>
+    <img src="{{ url_for('static', filename='images/right-logo.png') }}" alt="Right Logo">
+  </div>
+
+  <script>
+    const chatbox = document.getElementById('chatbox');
+    const input = document.getElementById('input');
+    const sendButton = document.getElementById('send');
+    const randomNum = Math.floor(Math.random() * 1000000);
+    let conversationStep = 1;
+    let selectedDoctor = null;
+    let patientName = "";
+    let patientPhone = "";
+
+    function appendMessage(sender, text) {
+      const msgWrapper = document.createElement('div');
+      msgWrapper.className = 'message ' + sender;
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = text;
+      msgWrapper.appendChild(sender === 'bot' ? avatar : bubble);
+      msgWrapper.appendChild(sender === 'bot' ? bubble : avatar);
+      chatbox.appendChild(msgWrapper);
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+   /* function showTypingDotsAndMessage(finalMessage) {
+      appendMessage('bot', 'Bot is typing...');
+      setTimeout(() => {
+        chatbox.lastChild.remove();
+        appendMessage('bot', finalMessage);
+      }, 1500);
+    }*/
+function showTypingDotsAndMessage(finalMessage) {
+  const typingId = 'typing-indicator';
+  const msgWrapper = document.createElement('div');
+  msgWrapper.className = 'message bot';
+  msgWrapper.id = typingId;
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+
+  const typingText = document.createElement('span');
+  typingText.textContent = 'Bot is typing';
+  bubble.appendChild(typingText);
+
+  const dots = document.createElement('span');
+  dots.textContent = '';
+  bubble.appendChild(dots);
+
+  msgWrapper.appendChild(avatar);
+  msgWrapper.appendChild(bubble);
+  chatbox.appendChild(msgWrapper);
+  chatbox.scrollTop = chatbox.scrollHeight;
+
+  // Animate the dots
+  let dotCount = 0;
+  const dotInterval = setInterval(() => {
+    dotCount = (dotCount + 1) % 4;
+    dots.textContent = '.'.repeat(dotCount);
+  }, 400);
+
+  // After delay, remove typing message and show the final message
+  setTimeout(() => {
+    clearInterval(dotInterval); // Stop animation
+    removeMessageById(typingId);
+    appendMessage('bot', finalMessage);
+  }, 1500);
+}
+
+    async function handleUserInput(userText) {
+      appendMessage('user', userText);
+
+     /* if (conversationStep === 2) {
+        appendMessage('bot', 'Checking your symptoms...');
+        const response = await sendMessageToBot(userText);
+        appendMessage('bot', response);
+        conversationStep = 3;
+      }*/      if (conversationStep === 2) {
+        const checkingId = 'checking-symptoms-msg';
+        const msgWrapper = document.createElement('div');
+        msgWrapper.className = 'message bot';
+        msgWrapper.id = checkingId;
+
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.innerHTML = 'Checking your symptoms...';
+
+        msgWrapper.appendChild(avatar);
+        msgWrapper.appendChild(bubble);
+        chatbox.appendChild(msgWrapper);
+        chatbox.scrollTop = chatbox.scrollHeight;
+
+        const response = await sendMessageToBot(userText);
+
+        removeMessageById(checkingId);
+
+        appendMessage('bot', response);
+        conversationStep = 3;
+      } else if (conversationStep === 3) {
+        if (/yes|sure|okay|ok/i.test(userText)) {
+          displayDoctorList();
+          conversationStep = 4;
+        } else {
+          appendMessage('bot', 'Okay, feel free to ask if you need anything else.');
+        }
+      } else if (conversationStep === 4) {
+        appendMessage('bot', 'Please click on the doctor name to continue.');
+      } else if (conversationStep === 5) {
+        if (!patientName) {
+          patientName = userText;
+          appendMessage('bot', 'Please enter your phone number.');
+        } else if (!patientPhone) {
+          patientPhone = userText;
+          appendMessage('bot', `Your appointment has been confirmed.<br>Patient Name: ${patientName}<br>Phone: ${patientPhone}`);
+          appendMessage('bot', 'Would you like to complete the payment?');
+          conversationStep = 6;
+        }
+      } else if (conversationStep === 6) {
+        if (/yes|sure|okay|pay/i.test(userText)) {
+          appendMessage('bot', 'Opening payment screen...');
+          showPaymentOverlay();
+          conversationStep = 7;
+        } else {
+          appendMessage('bot', 'Okay, you can complete payment later.');
+        }
+      }
+    }
+
+    function removeMessageById(msgId) {
+      const msg = document.getElementById(msgId);
+      if (msg) msg.remove();
+    }
+
+    async function sendMessageToBot(userText) {
+     await new Promise(resolve => setTimeout(resolve, 1000));
+      const payload = {
+        message: userText ? userText : 'PDF only message',
+        id: randomNum,
+        pdf_data: null
+      };
+
+      try {
+        const response = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        return data.result || 'Sorry, no response received.';
+      } catch (error) {
+        console.error('Error fetching from chatbot API:', error);
+        return '⚠️ There was an error processing your request. Please try again.';
+      }
+    }
+
+    async function getDoctors() {
+      try {
+        const response = await fetch('/doc', { method: 'GET' });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return await response.json();
+      } catch (error) {
+        console.error('Error fetching doctors:', error);
+      }
+    }
+
+    async function displayDoctorList() {
+      appendMessage('bot', 'Here are some available doctors:');
+      const doctors = await getDoctors();
+      doctors.forEach(doc => {
+        const msgWrapper = document.createElement('div');
+        msgWrapper.className = 'message bot';
+
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+
+        const docLink = document.createElement('span');
+        docLink.textContent = `${doc.name} (${doc.availability})`;
+        docLink.style.color = 'blue';
+        docLink.style.cursor = 'pointer';
+        docLink.title = doc.details;
+
+        docLink.onclick = () => {
+          selectedDoctor = doc;
+          appendMessage('user', doc.name);
+          showDoctorDetails(doc);
+        };
+
+        bubble.appendChild(docLink);
+        msgWrapper.appendChild(avatar);
+        msgWrapper.appendChild(bubble);
+        chatbox.appendChild(msgWrapper);
+        chatbox.scrollTop = chatbox.scrollHeight;
+      });
+    }
+
+    function showDoctorDetails(doc) {
+      showTypingDotsAndMessage(`
+        <strong>${doc.name}</strong><br>
+        🩺 ${doc.details}<br>
+        📅 Available: ${doc.availability}<br><br>
+        <button onclick="onBookNow()" style="background:#ED1C24; color:white; padding:10px 15px; border:none; border-radius:5px; cursor:pointer;">Book Now</button>
+      `);
+    }
+
+    window.onBookNow = function () {
+      appendMessage('user', 'Book Now');
+      appendMessage('bot', 'Please enter your name to confirm the appointment.');
+      conversationStep = 5;
+    };
+
+    function showPaymentOverlay() {
+      document.getElementById('paymentOverlay').style.display = 'flex';
+      document.getElementById('payNowBtn').style.display = 'block';
+      document.getElementById('paymentLoader').style.display = 'none';
+    }
+
+    function hidePaymentOverlay() {
+      document.getElementById('paymentOverlay').style.display = 'none';
+    }
+
+    function startPayment() {
+      document.getElementById('payNowBtn').style.display = 'none';
+      document.getElementById('paymentLoader').style.display = 'block';
+
+      setTimeout(() => {
+        document.getElementById('paymentOverlay').style.display = 'none';
+        appendMessage('bot', '✅ Thank you! Your payment has been successfully completed.');
+        appendMessage('bot', `📅 Your appointment with ${selectedDoctor.name} has been added to your calendar on ${selectedDoctor.availability}.`);
+        appendMessage('bot', `<a href="#" onclick="downloadSimulatedPDF()" style="color:blue; text-decoration:underline;">Download Appointment Confirmation (PDF)</a>`);
+        appendMessage('bot', `<img src="https://via.placeholder.com/300x150?text=Receipt+Confirmed" alt="Payment Receipt" style="max-width:100%; border-radius:10px;">`);
+      }, 2000);
+    }
+
+    function downloadSimulatedPDF() {
+      alert("Simulated PDF download triggered. In real scenario, this will download the actual confirmation.");
+    }
+
+    sendButton.onclick = () => {
+      const userText = input.value.trim();
+      if (!userText) {
+        input.classList.add("input-error");
+        input.placeholder = "*Required";
+        input.focus();
+        return;
+      } else {
+        input.classList.remove("input-error");
+        input.placeholder = "Type your message...";
+      }
+      input.value = '';
+      handleUserInput(userText);
+    };
+
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        sendButton.click();
+      }
+    });
+
+    function startConversation() {
+      showTypingDotsAndMessage('Hello! How can I assist you with your medical concerns today?');
+      conversationStep = 2;
+    }
+
+    startConversation();
+  </script>
+
+</body>
+
+</html>
